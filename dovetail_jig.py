@@ -19,7 +19,9 @@ from pathlib import Path
 from cadquery import Compound
 from cadquery import Plane
 from cadquery import Workplane
-from cadquery.func import compound
+
+from part_export import exit_on_os_error
+from part_export import export_part
 
 INCH: float = 25.4
 
@@ -126,14 +128,7 @@ def export_jig(jig: Workplane, slope: float, out: Path) -> tuple[Path, Path]:
     Raises:
         OSError: If either file can't be written.
     """
-    step = out / f"dovetail_jig_1-{slope:g}.step"
-    stl = out / f"dovetail_jig_1-{slope:g}.stl"
-    shape = compound(*jig)
-    if shape.exportStep(str(step)).name != "IFSelect_RetDone":
-        raise OSError(f"Could not write {step}")
-    if not shape.exportStl(str(stl), tolerance=0.01, angularTolerance=0.1):
-        raise OSError(f"Could not write {stl}")
-    return step, stl
+    return export_part(jig, f"dovetail_jig_1-{slope:g}", out)
 
 
 def main() -> None:
@@ -148,15 +143,14 @@ def main() -> None:
     slopes: list[float] = args.slopes
     out: Path = args.out
     try:
-        jigs = [(dovetail_jig(slope), slope) for slope in slopes]
-        out.mkdir(parents=True, exist_ok=True)
-        for jig, slope in jigs:
-            for path in export_jig(jig, slope, out):
-                print(path)
+        with exit_on_os_error(parser):
+            jigs = [(dovetail_jig(slope), slope) for slope in slopes]
+            out.mkdir(parents=True, exist_ok=True)
+            for jig, slope in jigs:
+                for path in export_jig(jig, slope, out):
+                    print(path)
     except ValueError as error:
         parser.error(str(error))
-    except OSError as error:
-        parser.exit(1, f"{parser.prog}: error: {error}\n")
 
 
 __all__ = ["dovetail_jig", "export_jig", "main"]
