@@ -65,7 +65,7 @@ Each command writes its STEP and STL files to the current folder, or to another 
 
 `pdm run gates` runs every check, and `pdm run test` runs only the tests.
 
-`src/dtaw_jigs/` holds the shared modules, with a folder for each project. Tests are at matching paths in `tests/`.
+`src/dtaw_jigs/` holds the shared modules, with a folder for each project. Each module covers one concept and has a matching test file in the same folder of `tests/`.
 
 ## License
 
