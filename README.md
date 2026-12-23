@@ -2,28 +2,28 @@
 
 3D-printed jigs and fixtures for woodworking, with the scripts that make them:
 
-- [Dovetail marking jigs](#dovetail-marking-jigs)
+- [Dovetail markers](#dovetail-markers)
 - [Dust port for the Veritas dowel maker](#dust-port-for-the-veritas-dowel-maker)
 
 The files to print are in [`jigs/`](jigs/), an STL and a STEP file for each part.
 
-## Dovetail marking jigs
+## Dovetail markers
 
-Small 3D-printed jigs for tracing dovetail lines, in slopes of 1:5, 1:6, 1:7 and 1:8.
+Small 3D-printed markers for tracing dovetail lines, in slopes of 1:5, 1:6, 1:7 and 1:8.
 
-Each jig is a flat base that sits on the end of the board, with a tapered plate that hangs down the face. Both sides of the plate are at the slope, which is cut into the front as a label. Overall, a jig is 1 1⁄4″ × 1 1⁄2″ × 2″.
+Each marker is a flat base that sits on the end of the board, with a tapered plate that hangs down the face. Both sides of the plate are at the slope, which is cut into the front as a label. Overall, a marker is 1 1⁄4″ × 1 1⁄2″ × 2″.
 
-This is a common kind of jig, and I take no credit for the design. I only drew these to accurate slopes.
+This is a common kind of marker, and I take no credit for the design. I only drew these to accurate slopes.
 
-The jigs are for tracing lines only. Don't use them to guide a saw or chisel.
+The markers are for tracing lines only. Don't use them to guide a saw or chisel.
 
 I haven't printed this version yet. If you're making a set, print one first and check it.
 
-The files are named for the slope: `dovetail_jig_1-8.stl` is the 1:8 jig. They load upside down from how you use the jig, with its top on the plate.
+The files are named for the slope: `dovetail_marker_1-8.stl` is the 1:8 marker. They load upside down from how you use the marker, with its top on the plate.
 
 ### Other slopes
 
-[`src/dovetail_jig.py`](#scripts) makes a jig for any whole or half slope from 1:3 to 1:20, such as 1:9 or 1:5.5. Other slopes work only if the label fits the plate: 1:7.2 does, but 1:7.25 doesn't.
+[`src/dovetail_marker.py`](#scripts) makes a marker for any whole or half slope from 1:3 to 1:20, such as 1:9 or 1:5.5. Other slopes work only if the label fits the plate: 1:7.2 does, but 1:7.25 doesn't.
 
 ## Dust port for the Veritas dowel maker
 
@@ -53,12 +53,12 @@ The scripts need [PDM](https://pdm-project.org/) and Python 3.14. CadQuery, the 
 git clone https://github.com/jpstroop/dtaw-jigs.git
 cd dtaw-jigs
 pdm install
-pdm run python src/dovetail_jig.py 7
+pdm run python src/dovetail_marker.py 7
 pdm run python src/dowel_dust_port.py
 pdm run python src/dowel_dust_port.py --test-socket
 ```
 
-For `dovetail_jig.py`, the number is the slope, so `7` makes a 1:7 jig. You can give several, such as `5.5 9`. For `dowel_dust_port.py`, `--test-socket` makes only the test socket.
+For `dovetail_marker.py`, the number is the slope, so `7` makes a 1:7 marker. You can give several, such as `5.5 9`. For `dowel_dust_port.py`, `--test-socket` makes only the test socket.
 
 Each script writes its STEP and STL files to the current folder, or to another with `--out DIR`. Files of the same name are replaced without asking.
 
@@ -70,4 +70,4 @@ Each module in `src/` covers one concept and has a matching test file in `tests/
 
 ## License
 
-The scripts and the jig files are [CC0 1.0](LICENSE). The dovetail jigs' label font, Liberation Serif, is under the [SIL Open Font License 1.1](font/LiberationSerif-LICENSE.txt).
+The scripts and the jig files are [CC0 1.0](LICENSE). The dovetail markers' label font, Liberation Serif, is under the [SIL Open Font License 1.1](font/LiberationSerif-LICENSE.txt).

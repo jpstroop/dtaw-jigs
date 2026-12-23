@@ -1,12 +1,12 @@
-"""Dovetail marking jig, one shape for any slope.
+"""Dovetail marker, one shape for any slope.
 
-    pdm run python src/dovetail_jig.py 8            # dovetail_jig_1-8.step and .stl
-    pdm run python src/dovetail_jig.py 5 6 7 8
-    pdm run python src/dovetail_jig.py 8 --out DIR  # writes to DIR, not the current folder
+    pdm run python src/dovetail_marker.py 8            # dovetail_marker_1-8.step and .stl
+    pdm run python src/dovetail_marker.py 5 6 7 8
+    pdm run python src/dovetail_marker.py 8 --out DIR  # writes to DIR, not the current folder
 
 Sizes in this file are in inches. Both output files are in millimeters.
 
-The files come out ready to print: upside down from how the jig is used, with the
+The files come out ready to print: upside down from how the marker is used, with the
 flat outer face of the base on the plate at Z = 0. They shouldn't need supports.
 """
 
@@ -42,10 +42,10 @@ LABEL_FONT: Path = Path(__file__).parents[1] / "font" / "LiberationSerif-Regular
 app: Typer = part_app()
 
 
-def dovetail_jig(slope: float, label: bool = True) -> Workplane:
-    """Build the jig for a 1:slope dovetail.
+def dovetail_marker(slope: float, label: bool = True) -> Workplane:
+    """Build the marker for a 1:slope dovetail.
 
-    The jig is a base with a tapered plate standing on it, both THICKNESS thick.
+    The marker is a base with a tapered plate standing on it, both THICKNESS thick.
     WIDTH, BASE_LENGTH and HEIGHT are overall sizes, each including the plate or
     base it runs through.
 
@@ -55,10 +55,10 @@ def dovetail_jig(slope: float, label: bool = True) -> Workplane:
     Args:
         slope: Rise for each unit of run; 8 means 1:8.
         label: Whether to engrave the slope in the plate. It reads the right way up
-            with the base at the top, as the jig sits on a board.
+            with the base at the top, as the marker sits on a board.
 
     Returns:
-        The jig in millimeters, with the underside of the base at Z = 0.
+        The marker in millimeters, with the underside of the base at Z = 0.
 
     Raises:
         ValueError: If the slope is not a finite number above zero, is so steep that
@@ -87,8 +87,8 @@ def dovetail_jig(slope: float, label: bool = True) -> Workplane:
         .extrude(-THICKNESS * INCH)
     )
     base = Workplane("XY").box(WIDTH * INCH, BASE_LENGTH * INCH, THICKNESS * INCH, centered=False)
-    jig = plate.union(base).clean()
-    return jig.cut(_label(slope)) if label else jig
+    marker = plate.union(base).clean()
+    return marker.cut(_label(slope)) if label else marker
 
 
 def _label(slope: float) -> Workplane:
@@ -124,12 +124,14 @@ def main(
     slopes: Annotated[list[float], Argument(help="Slopes to make; 8 means 1:8.")],
     out: OutFolder = CURRENT_FOLDER,
 ) -> None:
-    """Export a dovetail marking jig for each slope.
+    """Export a dovetail marker for each slope.
 
-    Every jig is built before any file is written, so one bad slope writes nothing.
+    Every marker is built before any file is written, so one bad slope writes nothing.
     """
     with one_line_errors():
-        write_parts([(f"dovetail_jig_1-{slope:g}", dovetail_jig(slope)) for slope in slopes], out)
+        write_parts(
+            [(f"dovetail_marker_1-{slope:g}", dovetail_marker(slope)) for slope in slopes], out
+        )
 
 
 __all__ = [
@@ -144,7 +146,7 @@ __all__ = [
     "THICKNESS",
     "WIDTH",
     "app",
-    "dovetail_jig",
+    "dovetail_marker",
     "main",
 ]
 

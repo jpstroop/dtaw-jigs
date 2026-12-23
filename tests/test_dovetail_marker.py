@@ -1,4 +1,4 @@
-"""Tests for the dovetail marking jig."""
+"""Tests for the dovetail marker."""
 
 from pathlib import Path
 
@@ -10,12 +10,12 @@ from pytest import mark
 from pytest import raises
 from typer.testing import CliRunner
 
-from dovetail_jig import HEIGHT
-from dovetail_jig import INCH
-from dovetail_jig import THICKNESS
-from dovetail_jig import WIDTH
-from dovetail_jig import app
-from dovetail_jig import dovetail_jig
+from dovetail_marker import HEIGHT
+from dovetail_marker import INCH
+from dovetail_marker import THICKNESS
+from dovetail_marker import WIDTH
+from dovetail_marker import app
+from dovetail_marker import dovetail_marker
 from part_measurement import bounds
 from part_measurement import stl_vertices
 
@@ -27,19 +27,19 @@ def _taper(top_width: float) -> float:
 
 
 def _engraving(slope: float) -> list[Shape]:
-    removed = dovetail_jig(slope, label=False).cut(dovetail_jig(slope))
+    removed = dovetail_marker(slope, label=False).cut(dovetail_marker(slope))
     shapes = [shape for shape in removed.solids().vals() if isinstance(shape, Shape)]
     return sorted(shapes, key=lambda shape: -shape.BoundingBox().center.x)
 
 
 def _check_files(out: Path, slope: float) -> None:
-    solid = importStep(str(out / f"dovetail_jig_1-{slope:g}.step"))
+    solid = importStep(str(out / f"dovetail_marker_1-{slope:g}.step"))
     box = bounds(solid)
     assert (box.xlen, box.ylen, box.zlen) == approx(SIZE)
     assert box.zmin == approx(0, abs=1e-6)
     assert _taper(bounds(solid.faces(">Z")).xlen) == approx(slope)
 
-    vertices = stl_vertices(out / f"dovetail_jig_1-{slope:g}.stl")
+    vertices = stl_vertices(out / f"dovetail_marker_1-{slope:g}.stl")
     low = [min(axis) for axis in zip(*vertices, strict=True)]
     high = [max(axis) for axis in zip(*vertices, strict=True)]
     assert [b - a for a, b in zip(low, high, strict=True)] == approx(SIZE)
@@ -48,15 +48,15 @@ def _check_files(out: Path, slope: float) -> None:
     assert _taper(max(top) - min(top)) == approx(slope, rel=1e-4)
 
 
-def test_jig_size_and_position() -> None:
-    box = bounds(dovetail_jig(8))
+def test_marker_size_and_position() -> None:
+    box = bounds(dovetail_marker(8))
     assert (box.xlen, box.ylen, box.zlen) == approx(SIZE)
     assert box.zmin == approx(0, abs=1e-6)
 
 
 @mark.parametrize("slope", [5, 6, 7, 8])
 def test_taper_matches_slope(slope: float) -> None:
-    top = bounds(dovetail_jig(slope, label=False).faces(">Z"))
+    top = bounds(dovetail_marker(slope, label=False).faces(">Z"))
     assert top.xmin == approx((WIDTH * INCH - top.xlen) / 2)
     assert _taper(top.xlen) == approx(slope)
 
@@ -96,31 +96,33 @@ def test_label_that_fits_is_accepted(slope: float) -> None:
 @mark.parametrize("slope", [3.25, 6.25, 12.25, 100.5])
 def test_label_too_wide_is_rejected(slope: float) -> None:
     with raises(ValueError, match=f"1:{slope:g} does not fit"):
-        dovetail_jig(slope)
+        dovetail_marker(slope)
 
 
 @mark.parametrize("slope", [0, -8, float("inf"), float("-inf"), float("nan")])
 def test_slope_must_be_finite_and_above_zero(slope: float) -> None:
     with raises(ValueError, match="use a finite number above zero"):
-        dovetail_jig(slope)
+        dovetail_marker(slope)
 
 
 def test_too_steep_slope_is_rejected() -> None:
     with raises(ValueError, match="1:2 is too steep"):
-        dovetail_jig(2)
+        dovetail_marker(2)
 
 
 def test_missing_font_is_reported(monkeypatch: MonkeyPatch, tmp_path: Path) -> None:
-    monkeypatch.setattr("dovetail_jig.LABEL_FONT", tmp_path / "missing.ttf")
+    monkeypatch.setattr("dovetail_marker.LABEL_FONT", tmp_path / "missing.ttf")
     with raises(FileNotFoundError, match=r"put missing\.ttf in"):
-        dovetail_jig(8)
+        dovetail_marker(8)
 
 
 def test_main_writes_every_slope(tmp_path: Path) -> None:
     out = tmp_path / "new" / "folder"
     result = CliRunner().invoke(app, ["5", "7.5", "--out", str(out)])
     assert result.exit_code == 0
-    names = [f"dovetail_jig_1-{slope}.{kind}" for slope in ("5", "7.5") for kind in ("step", "stl")]
+    names = [
+        f"dovetail_marker_1-{slope}.{kind}" for slope in ("5", "7.5") for kind in ("step", "stl")
+    ]
     assert result.output.splitlines() == [str(out / name) for name in names]
     assert sorted(path.name for path in out.iterdir()) == names
     _check_files(out, 5)
@@ -130,13 +132,13 @@ def test_main_writes_every_slope(tmp_path: Path) -> None:
 def test_main_writes_to_the_current_folder(monkeypatch: MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.chdir(tmp_path)
     result = CliRunner().invoke(app, ["8"])
-    names = ["dovetail_jig_1-8.step", "dovetail_jig_1-8.stl"]
+    names = ["dovetail_marker_1-8.step", "dovetail_marker_1-8.stl"]
     assert result.output.splitlines() == names
     assert sorted(path.name for path in tmp_path.iterdir()) == names
 
 
 def test_main_reports_an_old_file_it_cannot_replace(tmp_path: Path) -> None:
-    old = tmp_path / "dovetail_jig_1-8.step"
+    old = tmp_path / "dovetail_marker_1-8.step"
     old.write_text("old")
     old.chmod(0o444)
     result = CliRunner().invoke(app, ["8", "--out", str(tmp_path)])
@@ -145,7 +147,7 @@ def test_main_reports_an_old_file_it_cannot_replace(tmp_path: Path) -> None:
 
 
 def test_main_reports_a_missing_font(monkeypatch: MonkeyPatch, tmp_path: Path) -> None:
-    monkeypatch.setattr("dovetail_jig.LABEL_FONT", tmp_path / "missing.ttf")
+    monkeypatch.setattr("dovetail_marker.LABEL_FONT", tmp_path / "missing.ttf")
     result = CliRunner().invoke(app, ["8", "--out", str(tmp_path)])
     assert result.exit_code == 1
     assert result.output == f"Error: Label font not found: put missing.ttf in {tmp_path}\n"
