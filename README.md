@@ -19,8 +19,6 @@ The markers are for tracing lines only. Don't use them to guide a saw or chisel.
 
 To print the whole set at once, use [`dovetail_markers.stl`](jigs/dovetail_markers.stl). It has the four markers, separate from each other, in two rows of two, and takes about 74 × 87 mm (3″ × 3 1⁄2″) of the plate. Each marker also has its own file, named for the slope: `dovetail_marker_1-8.stl` is the 1:8 marker.
 
-I haven't printed this version yet. If you're making a set, print one first and check it.
-
 The markers load upside down from how you use them, with their tops on the plate.
 
 ### Other slopes
@@ -30,8 +28,6 @@ The markers load upside down from how you use them, with their tops on the plate
 ## Dust port for the Veritas dowel maker
 
 This connects a vacuum hose to the Veritas dowel maker. It bolts to the board that the dowel maker sits on, with the mouth facing the cutter and the hose out the back. Veritas didn't make or endorse it.
-
-My original print of this port works. I've since rebuilt the files, and I haven't printed the new ones yet.
 
 - **Hose:** made for a hose cuff 28.8 mm across the outside, about 1 1⁄8″. The cuff pushes into a tapered socket, which grips it.
 - **Mounting:** two flanges, each with a slot for a 5⁄16″ bolt. The slots are 70 mm apart, center to center, and run front to back.
