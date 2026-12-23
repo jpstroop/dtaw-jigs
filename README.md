@@ -21,7 +21,7 @@ The markers load upside down from how you use them, with their tops on the plate
 
 ### Other slopes
 
-[`src/dovetail_marker.py`](#scripts) makes a marker for any whole or half slope from 1:3 to 1:20, such as 1:9 or 1:5.5. Other slopes work only if the label fits the plate: 1:7.2 does, but 1:7.25 doesn't.
+[`dovetail-marker`](#scripts) makes a marker for any whole or half slope from 1:3 to 1:20, such as 1:9 or 1:5.5. Other slopes work only if the label fits the plate: 1:7.2 does, but 1:7.25 doesn't.
 
 ## Dust port for the Veritas dowel maker
 
@@ -35,7 +35,7 @@ Print `dowel_dust_port_test_socket.stl` first and try it on your hose. It is onl
 
 ### Other hoses
 
-For a different cuff, measure across the outside in millimeters, change `HOSE_OD` in `src/dust_port_socket.py` to that size, and make new files with [`src/dowel_dust_port.py`](#scripts). This also moves the slots: they end up farther apart for a bigger cuff and closer together for a smaller one. The largest cuff that works is about 1 3⁄8″ (35 mm), because a bigger tube would hit the dowel maker's mounting bolt.
+For a different cuff, measure across the outside in millimeters, change `HOSE_OD` in `src/dtaw_jigs/dust_port/hose_socket.py` to that size, and run [`dust-port`](#scripts). This also moves the slots: they end up farther apart for a bigger cuff and closer together for a smaller one. The largest cuff that works is about 1 3⁄8″ (35 mm), because a bigger tube would hit the dowel maker's mounting bolt.
 
 ## Printing
 
@@ -49,24 +49,24 @@ The scripts need [PDM](https://pdm-project.org/) and Python 3.14. CadQuery, the 
 git clone https://github.com/jpstroop/dtaw-jigs.git
 cd dtaw-jigs
 pdm install
-pdm run python src/dovetail_marker.py 7
-pdm run python src/dovetail_marker.py 5 6 7 8 --together
-pdm run python src/dowel_dust_port.py
-pdm run python src/dowel_dust_port.py --test-socket
+pdm run dovetail-marker 7
+pdm run dovetail-marker 5 6 7 8 --together
+pdm run dust-port
+pdm run dust-port --test-socket
 ```
 
-For `dovetail_marker.py`, the number is the slope, so `7` makes a 1:7 marker. You can give several, such as `5.5 9`. Each slope gets its own files, unless you add `--together`, which writes all of them to one pair, `dovetail_markers.step` and `dovetail_markers.stl`.
+For `dovetail-marker`, the number is the slope, so `7` makes a 1:7 marker. You can give several, such as `5.5 9`. Each slope gets its own files, unless you add `--together`, which writes all of them to one pair, `dovetail_markers.step` and `dovetail_markers.stl`.
 
-For `dowel_dust_port.py`, `--test-socket` makes only the test socket.
+For `dust-port`, `--test-socket` makes only the test socket.
 
-Each script writes its STEP and STL files to the current folder, or to another with `--out DIR`. Files of the same name are replaced without asking.
+Each command writes its STEP and STL files to the current folder, or to another with `--out DIR`. Files of the same name are replaced without asking.
 
 ## Development
 
 `pdm run gates` runs every check, and `pdm run test` runs only the tests.
 
-Each module in `src/` covers one concept and has a matching test file in `tests/`.
+`src/dtaw_jigs/` holds the shared modules, with a folder for each project. Tests are at matching paths in `tests/`.
 
 ## License
 
-The scripts and the jig files are [CC0 1.0](LICENSE). The dovetail markers' label font, Liberation Serif, is under the [SIL Open Font License 1.1](font/LiberationSerif-LICENSE.txt).
+The scripts and the jig files are [CC0 1.0](LICENSE). The dovetail markers' label font, Liberation Serif, is under the [SIL Open Font License 1.1](src/dtaw_jigs/dovetail_markers/LiberationSerif-LICENSE.txt).

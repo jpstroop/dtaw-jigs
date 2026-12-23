@@ -11,9 +11,9 @@ from pytest import approx
 from pytest import mark
 from pytest import raises
 
-from part_export import export_part
-from part_measurement import shape_of
-from part_measurement import stl_vertices
+from dtaw_jigs.part_export import export_part
+from tests.part_measurement import shape_of
+from tests.part_measurement import stl_vertices
 
 BLOCK = Workplane("XY").box(10, 20, 30, centered=False)
 
