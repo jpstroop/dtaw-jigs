@@ -15,8 +15,6 @@ Each marker is a flat base that sits on the end of the board, with a tapered pla
 
 This is a common kind of marker, and I take no credit for the design. I only drew these to accurate slopes.
 
-The markers are for tracing lines only. Don't use them to guide a saw or chisel.
-
 To print the whole set at once, use [`dovetail_markers.stl`](jigs/dovetail_markers.stl). It has the four markers, separate from each other, in two rows of two, and takes about 74 × 87 mm (3″ × 3 1⁄2″) of the plate. Each marker also has its own file, named for the slope: `dovetail_marker_1-8.stl` is the 1:8 marker.
 
 The markers load upside down from how you use them, with their tops on the plate.
