@@ -15,7 +15,7 @@ Each marker is a flat base that sits on the end of the board, with a tapered pla
 
 This is a common kind of marker, and I take no credit for the design. I only drew these to accurate slopes.
 
-To print the whole set at once, use [`dovetail_markers.stl`](jigs/dovetail_markers.stl). It has the four markers, separate from each other, in two rows of two, and takes about 74 × 87 mm (3″ × 3 1⁄2″) of the plate. Each marker also has its own file, named for the slope: `dovetail_marker_1-8.stl` is the 1:8 marker.
+To print the whole set at once, use [`dovetail_markers.stl`](jigs/dovetail_markers.stl). It has the four markers, separate from each other, in two rows of two, and takes about 3″ × 3 1⁄2″ (74 × 87 mm) of the plate. Each marker also has its own file, named for the slope: `dovetail_marker_1-8.stl` is the 1:8 marker.
 
 The markers load upside down from how you use them, with their tops on the plate.
 
@@ -27,15 +27,15 @@ The markers load upside down from how you use them, with their tops on the plate
 
 This connects a vacuum hose to the Veritas dowel maker. It bolts to the board that the dowel maker sits on, with the mouth facing the cutter and the hose out the back. Veritas didn't make or endorse it.
 
-- **Hose:** made for a hose cuff 28.8 mm across the outside, about 1 1⁄8″. The cuff pushes into a tapered socket, which grips it.
-- **Mounting:** two flanges, each with a slot for a 5⁄16″ bolt. The slots are 70 mm apart, center to center, and run front to back.
-- **Overall size:** 119.8 mm wide, 69.85 mm high and 110 mm front to back.
+- **Hose:** made for a vacuum hose cuff with a 1 1⁄8″ outside diameter (28.8 mm). The cuff pushes into a tapered socket, which grips it.
+- **Mounting:** two flanges, each with a slot for a 5⁄16″ bolt. The slots are about 2 3⁄4″ (70 mm) apart, center to center, and run front to back.
+- **Overall size:** about 4 3⁄4″ (119.8 mm) wide, 2 3⁄4″ (69.85 mm) high and about 4 5⁄16″ (110 mm) front to back.
 
 Print `dowel_dust_port_test_socket.stl` first and try it on your hose. It is only the hose socket on a small foot. The whole port is `dowel_dust_port.stl`. Both load standing on the hose end, and the port's mouth is up.
 
 ### Other hoses
 
-For a different cuff, measure across the outside in millimeters, change `HOSE_OD` in `src/dust_port_socket.py` to that size, and make new files with [`src/dowel_dust_port.py`](#scripts). This also moves the slots: they end up farther apart for a bigger cuff and closer together for a smaller one. The largest cuff that works is about 35.6 mm, because a bigger tube would hit the dowel maker's mounting bolt.
+For a different cuff, measure across the outside in millimeters, change `HOSE_OD` in `src/dust_port_socket.py` to that size, and make new files with [`src/dowel_dust_port.py`](#scripts). This also moves the slots: they end up farther apart for a bigger cuff and closer together for a smaller one. The largest cuff that works is about 1 3⁄8″ (35 mm), because a bigger tube would hit the dowel maker's mounting bolt.
 
 ## Printing
 
