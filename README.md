@@ -5,7 +5,7 @@
 - [Dovetail markers](#dovetail-markers)
 - [Dust port for the Veritas dowel maker](#dust-port-for-the-veritas-dowel-maker)
 
-The files to print are in [`jigs/`](jigs/), an STL and a STEP file for each part.
+The files to print are in [`jigs/`](jigs/), each as an STL and a STEP file.
 
 ## Dovetail markers
 
@@ -17,9 +17,11 @@ This is a common kind of marker, and I take no credit for the design. I only dre
 
 The markers are for tracing lines only. Don't use them to guide a saw or chisel.
 
+To print the whole set at once, use [`dovetail_markers.stl`](jigs/dovetail_markers.stl). It has the four markers, separate from each other, in two rows of two, and takes about 74 × 87 mm (3″ × 3 1⁄2″) of the plate. Each marker also has its own file, named for the slope: `dovetail_marker_1-8.stl` is the 1:8 marker.
+
 I haven't printed this version yet. If you're making a set, print one first and check it.
 
-The files are named for the slope: `dovetail_marker_1-8.stl` is the 1:8 marker. They load upside down from how you use the marker, with its top on the plate.
+The markers load upside down from how you use them, with their tops on the plate.
 
 ### Other slopes
 
@@ -54,11 +56,14 @@ git clone https://github.com/jpstroop/dtaw-jigs.git
 cd dtaw-jigs
 pdm install
 pdm run python src/dovetail_marker.py 7
+pdm run python src/dovetail_marker.py 5 6 7 8 --together
 pdm run python src/dowel_dust_port.py
 pdm run python src/dowel_dust_port.py --test-socket
 ```
 
-For `dovetail_marker.py`, the number is the slope, so `7` makes a 1:7 marker. You can give several, such as `5.5 9`. For `dowel_dust_port.py`, `--test-socket` makes only the test socket.
+For `dovetail_marker.py`, the number is the slope, so `7` makes a 1:7 marker. You can give several, such as `5.5 9`. Each slope gets its own files, unless you add `--together`, which writes all of them to one pair, `dovetail_markers.step` and `dovetail_markers.stl`.
+
+For `dowel_dust_port.py`, `--test-socket` makes only the test socket.
 
 Each script writes its STEP and STL files to the current folder, or to another with `--out DIR`. Files of the same name are replaced without asking.
 

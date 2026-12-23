@@ -7,4 +7,5 @@ __pycache__/
 .ruff_cache/
 .venv/
 /dovetail_marker_*
+/dovetail_markers.*
 /dowel_dust_port*

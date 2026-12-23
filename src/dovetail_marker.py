@@ -1,23 +1,29 @@
 """Dovetail marker, one shape for any slope.
 
-    pdm run python src/dovetail_marker.py 8            # dovetail_marker_1-8.step and .stl
+    pdm run python src/dovetail_marker.py 8                   # dovetail_marker_1-8.step and .stl
     pdm run python src/dovetail_marker.py 5 6 7 8
-    pdm run python src/dovetail_marker.py 8 --out DIR  # writes to DIR, not the current folder
+    pdm run python src/dovetail_marker.py 5 6 7 8 --together  # dovetail_markers.step and .stl
+    pdm run python src/dovetail_marker.py 8 --out DIR         # to DIR, not the current folder
 
-Sizes in this file are in inches. Both output files are in millimeters.
+Sizes in this file are in inches. The output files are in millimeters.
 
 The files come out ready to print: upside down from how the marker is used, with the
-flat outer face of the base on the plate at Z = 0. They shouldn't need supports.
+flat outer face of the base on the plate at Z = 0. They shouldn't need supports. With
+--together, the markers are separate solids in one pair of files, in rows of two.
 """
 
+from collections.abc import Iterable
 from math import isfinite
 from pathlib import Path
 from typing import Annotated
 
 from cadquery import Compound
 from cadquery import Plane
+from cadquery import Shape
 from cadquery import Workplane
+from cadquery.func import compound
 from typer import Argument
+from typer import Option
 from typer import Typer
 
 from part_command import CURRENT_FOLDER
@@ -32,6 +38,10 @@ WIDTH: float = 1.25
 BASE_LENGTH: float = 1.5
 HEIGHT: float = 2.0
 THICKNESS: float = 5 / 16
+
+MARKERS_IN_A_ROW: int = 2
+GAP: float = 0.4
+"""Space between markers made together, wide enough for each to have its own brim."""
 
 LABEL_SIZE: float = 0.44
 LABEL_DEPTH: float = 1 / 16
@@ -91,6 +101,30 @@ def dovetail_marker(slope: float, label: bool = True) -> Workplane:
     return marker.cut(_label(slope)) if label else marker
 
 
+def dovetail_markers(slopes: Iterable[float]) -> Workplane:
+    """Lay out a marker for each slope as one part, to print together.
+
+    The markers go in rows of MARKERS_IN_A_ROW, left to right and then front to back,
+    with GAP between them. Each stands as it does alone, and they stay separate solids.
+
+    Args:
+        slopes: The slopes, in order; 8 means 1:8.
+
+    Returns:
+        The markers in millimeters, with the underside of every base at Z = 0.
+
+    Raises:
+        ValueError: If a slope doesn't work, as for dovetail_marker.
+        FileNotFoundError: If the label font is missing.
+    """
+    solids: list[Shape] = []
+    for index, slope in enumerate(slopes):
+        row, column = divmod(index, MARKERS_IN_A_ROW)
+        place = (column * (WIDTH + GAP) * INCH, row * (BASE_LENGTH + GAP) * INCH, 0)
+        solids.extend(dovetail_marker(slope).solids().translate(place))
+    return Workplane(compound(solids))
+
+
 def _label(slope: float) -> Workplane:
     """Build the label as a solid to cut from the plate.
 
@@ -122,6 +156,9 @@ def _label(slope: float) -> Workplane:
 @app.command(context_settings={"ignore_unknown_options": True})
 def main(
     slopes: Annotated[list[float], Argument(help="Slopes to make; 8 means 1:8.")],
+    together: Annotated[
+        bool, Option("--together", help="Write all the markers as one part, to print together.")
+    ] = False,
     out: OutFolder = CURRENT_FOLDER,
 ) -> None:
     """Export a dovetail marker for each slope.
@@ -129,13 +166,17 @@ def main(
     Every marker is built before any file is written, so one bad slope writes nothing.
     """
     with one_line_errors():
-        write_parts(
-            [(f"dovetail_marker_1-{slope:g}", dovetail_marker(slope)) for slope in slopes], out
-        )
+        if together:
+            write_parts([("dovetail_markers", dovetail_markers(slopes))], out)
+        else:
+            write_parts(
+                [(f"dovetail_marker_1-{slope:g}", dovetail_marker(slope)) for slope in slopes], out
+            )
 
 
 __all__ = [
     "BASE_LENGTH",
+    "GAP",
     "HEIGHT",
     "INCH",
     "LABEL_CENTER_HEIGHT",
@@ -143,10 +184,12 @@ __all__ = [
     "LABEL_FONT",
     "LABEL_MARGIN",
     "LABEL_SIZE",
+    "MARKERS_IN_A_ROW",
     "THICKNESS",
     "WIDTH",
     "app",
     "dovetail_marker",
+    "dovetail_markers",
     "main",
 ]
 

@@ -4,8 +4,10 @@ from pathlib import Path
 
 from cadquery import Shape
 from cadquery import Workplane
+from cadquery.func import compound
 from cadquery.occ_impl.importers import importStep
 from pytest import MonkeyPatch
+from pytest import approx
 from pytest import mark
 from pytest import raises
 
@@ -25,6 +27,15 @@ def test_exported_files_hold_the_part(tmp_path: Path) -> None:
     assert solid.isValid()
     corners = {(x, y, z) for x in (0, 10) for y in (0, 20) for z in (0, 30)}
     assert {tuple(round(v, 6) for v in vertex.toTuple()) for vertex in solid.Vertices()} == corners
+    assert set(stl_vertices(stl)) == corners
+
+
+def test_exported_files_hold_every_solid_of_a_part(tmp_path: Path) -> None:
+    solids = [shape_of(BLOCK), shape_of(BLOCK.translate((15, 0, 0)))]
+    step, stl = export_part(Workplane(compound(solids)), "blocks", tmp_path)
+    corners = {(x, y, z) for x in (0, 10, 15, 25) for y in (0, 20) for z in (0, 30)}
+    read = shape_of(importStep(str(step))).Solids()
+    assert [solid.Volume() for solid in read] == approx([6000, 6000])
     assert set(stl_vertices(stl)) == corners
 
 

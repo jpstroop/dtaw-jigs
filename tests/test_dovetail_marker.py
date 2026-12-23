@@ -1,8 +1,10 @@
 """Tests for the dovetail marker."""
 
+from itertools import combinations
 from pathlib import Path
 
 from cadquery import Shape
+from cadquery import Workplane
 from cadquery.occ_impl.importers import importStep
 from pytest import MonkeyPatch
 from pytest import approx
@@ -16,10 +18,13 @@ from dovetail_marker import THICKNESS
 from dovetail_marker import WIDTH
 from dovetail_marker import app
 from dovetail_marker import dovetail_marker
+from dovetail_marker import dovetail_markers
 from part_measurement import bounds
+from part_measurement import shape_of
 from part_measurement import stl_vertices
 
 SIZE = (1.25 * INCH, 1.5 * INCH, 2 * INCH)
+SPACING = (SIZE[0] + 10.16, SIZE[1] + 10.16)
 
 
 def _taper(top_width: float) -> float:
@@ -46,6 +51,26 @@ def _check_files(out: Path, slope: float) -> None:
     assert low[2] == approx(0, abs=1e-6)
     top = [x for x, _, z in vertices if z == approx(high[2])]
     assert _taper(max(top) - min(top)) == approx(slope, rel=1e-4)
+
+
+def _check_layout(part: Workplane, slopes: list[float]) -> None:
+    solids = shape_of(part).Solids()
+    assert len(solids) == len(slopes)
+    for index, (solid, slope) in enumerate(zip(solids, slopes, strict=True)):
+        box = solid.BoundingBox()
+        corner = (index % 2 * SPACING[0], index // 2 * SPACING[1], 0)
+        assert (box.xmin, box.ymin, box.zmin) == approx(corner, abs=1e-4)
+        assert (box.xlen, box.ylen, box.zlen) == approx(SIZE)
+        _check_same_shape(solid.translate((-corner[0], -corner[1], 0)), slope)
+
+
+def _check_same_shape(solid: Shape, slope: float) -> None:
+    single = shape_of(dovetail_marker(slope))
+    assert solid.isValid()
+    assert solid.Volume() == approx(single.Volume(), rel=1e-6)
+    assert len(solid.Faces()) == len(single.Faces())
+    assert solid.cut(single).Volume() == approx(0, abs=1e-3)
+    assert single.cut(solid).Volume() == approx(0, abs=1e-3)
 
 
 def test_marker_size_and_position() -> None:
@@ -116,6 +141,26 @@ def test_missing_font_is_reported(monkeypatch: MonkeyPatch, tmp_path: Path) -> N
         dovetail_marker(8)
 
 
+@mark.parametrize("slopes", [[8], [5, 6, 7, 8], [8, 5, 7.5], [7, 7]])
+def test_markers_together_are_the_single_ones_in_rows_of_two(slopes: list[float]) -> None:
+    _check_layout(dovetail_markers(slopes), slopes)
+
+
+def test_markers_together_fit_a_small_plate_with_gaps_for_brims() -> None:
+    markers = dovetail_markers([5, 6, 7, 8])
+    box = bounds(markers)
+    assert (box.xlen, box.ylen, box.zlen) == approx((73.66, 86.36, 50.8))
+    assert box.zmin == approx(0, abs=1e-6)
+    solids = shape_of(markers).Solids()
+    gaps = [one.distance(other) for one, other in combinations(solids, 2)]
+    assert min(gaps) == approx(10.16)
+
+
+def test_markers_together_reject_a_bad_slope() -> None:
+    with raises(ValueError, match="1:2 is too steep"):
+        dovetail_markers([5, 6, 7, 2])
+
+
 def test_main_writes_every_slope(tmp_path: Path) -> None:
     out = tmp_path / "new" / "folder"
     result = CliRunner().invoke(app, ["5", "7.5", "--out", str(out)])
@@ -127,6 +172,28 @@ def test_main_writes_every_slope(tmp_path: Path) -> None:
     assert sorted(path.name for path in out.iterdir()) == names
     _check_files(out, 5)
     _check_files(out, 7.5)
+
+
+def test_main_writes_the_markers_together(tmp_path: Path) -> None:
+    result = CliRunner().invoke(app, ["7", "5", "6", "--together", "--out", str(tmp_path)])
+    assert result.exit_code == 0
+    step, stl = tmp_path / "dovetail_markers.step", tmp_path / "dovetail_markers.stl"
+    assert result.output.splitlines() == [str(step), str(stl)]
+    assert sorted(tmp_path.iterdir()) == [step, stl]
+    _check_layout(importStep(str(step)), [7, 5, 6])
+
+    vertices = stl_vertices(stl)
+    for index, slope in enumerate((7, 5, 6)):
+        left, front = index % 2 * SPACING[0], index // 2 * SPACING[1]
+        marker = [
+            (x - left, y - front, z)
+            for x, y, z in vertices
+            if -5 < x - left < SIZE[0] + 5 and -5 < y - front < SIZE[1] + 5
+        ]
+        assert [min(axis) for axis in zip(*marker, strict=True)] == approx([0, 0, 0], abs=1e-4)
+        assert [max(axis) for axis in zip(*marker, strict=True)] == approx(SIZE, abs=1e-4)
+        top = [x for x, _, z in marker if z == approx(SIZE[2])]
+        assert _taper(max(top) - min(top)) == approx(slope, rel=1e-4)
 
 
 def test_main_writes_to_the_current_folder(monkeypatch: MonkeyPatch, tmp_path: Path) -> None:
@@ -163,9 +230,12 @@ def test_main_reports_a_missing_font(monkeypatch: MonkeyPatch, tmp_path: Path) -
         ("nan", "above zero"),
     ],
 )
-def test_main_writes_nothing_when_a_slope_is_bad(tmp_path: Path, bad: str, message: str) -> None:
+@mark.parametrize("options", [[], ["--together"]], ids=["single", "together"])
+def test_main_writes_nothing_when_a_slope_is_bad(
+    tmp_path: Path, bad: str, message: str, options: list[str]
+) -> None:
     out = tmp_path / "out"
-    result = CliRunner().invoke(app, ["8", bad, "--out", str(out)])
+    result = CliRunner().invoke(app, ["8", bad, *options, "--out", str(out)])
     assert result.exit_code == 2
     (line,) = result.output.splitlines()
     assert line.startswith("Error: ")
