@@ -23,7 +23,7 @@ The files are named for the slope: `dovetail_jig_1-8.stl` is the 1:8 jig. They l
 
 ### Other slopes
 
-`dovetail_jig.py` makes a jig for any whole or half slope from 1:3 to 1:20, such as 1:9 or 1:5.5. Other slopes work only if the label fits the plate: 1:7.2 does, but 1:7.25 doesn't.
+[`src/dovetail_jig.py`](#scripts) makes a jig for any whole or half slope from 1:3 to 1:20, such as 1:9 or 1:5.5. Other slopes work only if the label fits the plate: 1:7.2 does, but 1:7.25 doesn't.
 
 ## Dust port for the Veritas dowel maker
 
@@ -39,7 +39,7 @@ Print `dowel_dust_port_test_socket.stl` first and try it on your hose. It is onl
 
 ### Other hoses
 
-For a different cuff, measure across the outside in millimeters, change `HOSE_OD` in `dowel_dust_port.py` to that size, and make new files. This also moves the slots: they end up farther apart for a bigger cuff and closer together for a smaller one. The largest cuff that works is about 35.6 mm, because a bigger tube would hit the dowel maker's mounting bolt.
+For a different cuff, measure across the outside in millimeters, change `HOSE_OD` in `src/dust_port_socket.py` to that size, and make new files with [`src/dowel_dust_port.py`](#scripts). This also moves the slots: they end up farther apart for a bigger cuff and closer together for a smaller one. The largest cuff that works is about 35.6 mm, because a bigger tube would hit the dowel maker's mounting bolt.
 
 ## Printing
 
@@ -47,15 +47,15 @@ The files are in millimeters. Print at 100%, and leave each part the way it load
 
 ## Scripts
 
-The scripts need Python 3.11 to 3.14. CadQuery, the CAD library they use, has no build for 3.15 yet.
+The scripts need [PDM](https://pdm-project.org/) and Python 3.14. CadQuery, the CAD library they use, doesn't work with 3.15 yet.
 
 ```bash
 git clone https://github.com/jpstroop/dtaw-jigs.git
 cd dtaw-jigs
-pip install -r requirements.txt
-python dovetail_jig.py 7
-python dowel_dust_port.py
-python dowel_dust_port.py --test-socket
+pdm install
+pdm run python src/dovetail_jig.py 7
+pdm run python src/dowel_dust_port.py
+pdm run python src/dowel_dust_port.py --test-socket
 ```
 
 For `dovetail_jig.py`, the number is the slope, so `7` makes a 1:7 jig. You can give several, such as `5.5 9`. For `dowel_dust_port.py`, `--test-socket` makes only the test socket.
@@ -64,7 +64,9 @@ Each script writes its STEP and STL files to the current folder, or to another w
 
 ## Development
 
-To run the tests, `pip install -r requirements-dev.txt`, then `python -m pytest`.
+`pdm run gates` runs every check, and `pdm run test` runs only the tests.
+
+Each module in `src/` covers one concept and has a matching test file in `tests/`.
 
 ## License
 

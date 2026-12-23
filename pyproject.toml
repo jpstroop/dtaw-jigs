@@ -1,0 +1,80 @@
+[project]
+name = "dtaw-jigs"
+version = "0.1.0"
+description = "3D-printed jigs and fixtures for woodworking, with the scripts that make them"
+authors = [{ name = "Jon Stroop", email = "jsgh@jopast.io" }]
+readme = "README.md"
+license = "CC0-1.0"
+license-files = ["LICENSE"]
+requires-python = "==3.14.*"
+dependencies = ["cadquery>=2.8.0", "typer>=0.29.5"]
+
+[dependency-groups]
+dev = [
+    "mdformat>=1.0.0",
+    "mdformat-gfm>=1.0.0",
+    "mdformat-pyproject>=0.1.1",
+    "mypy>=2.5.0",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.8",
+]
+
+[tool.pdm]
+distribution = false
+
+[tool.pdm.scripts]
+fmt = { composite = ["ruff format --check .", "mdformat --check README.md"] }
+lint = "ruff check ."
+typecheck = "mypy"
+test = "pytest"
+gates = { composite = ["fmt", "lint", "typecheck", "test"] }
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+src = ["src", "tests"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "ANN", "B", "C4", "D", "N", "PIE", "PT", "RET", "RUF", "SIM", "UP"]
+ignore = ["PT013"]
+allowed-confusables = ["⁄"]
+
+[tool.ruff.lint.isort]
+force-single-line = true
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D103"]
+
+[tool.mypy]
+strict = true
+python_version = "3.14"
+mypy_path = ["src", "tests"]
+files = ["src", "tests"]
+disallow_any_explicit = true
+disallow_any_generics = true
+warn_unreachable = true
+
+[tool.mdformat]
+wrap = "keep"
+number = true
+extensions = ["gfm"]
+
+[tool.pytest]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
+addopts = ["--strict-markers", "--cov", "--cov-report=term-missing"]
+
+[tool.coverage.run]
+branch = true
+source = ["src"]
+
+[tool.coverage.report]
+fail_under = 100
+exclude_also = ["if __name__ == .__main__.:"]

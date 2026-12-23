@@ -2,15 +2,15 @@
 
 from pathlib import Path
 from struct import iter_unpack
-from typing import TypeAlias
 
 from cadquery import BoundBox
 from cadquery import Edge
 from cadquery import Shape
 from cadquery import Vector
 from cadquery import Workplane
+from pytest import approx
 
-Point: TypeAlias = tuple[float, float, float]
+type Point = tuple[float, float, float]
 
 
 def shape_of(part: Workplane) -> Shape:
@@ -23,6 +23,17 @@ def shape_of(part: Workplane) -> Shape:
 def bounds(part: Workplane) -> BoundBox:
     """Return the box around a part."""
     return shape_of(part).BoundingBox()
+
+
+def check_solid(part: Workplane, low: Point, high: Point, volume: float) -> None:
+    """Check that a part is one valid solid with a given volume, between two corners."""
+    shape = shape_of(part)
+    assert shape.isValid()
+    assert len(shape.Solids()) == 1
+    assert shape.Volume() == approx(volume, abs=0.1)
+    box = bounds(part)
+    assert (box.xmin, box.ymin, box.zmin) == approx(low, abs=1e-4)
+    assert (box.xmax, box.ymax, box.zmax) == approx(high, abs=1e-4)
 
 
 def material_along(part: Workplane, start: Point, end: Point) -> list[float]:
@@ -45,6 +56,11 @@ def material_along(part: Workplane, start: Point, end: Point) -> list[float]:
     )
 
 
+def material_across(part: Workplane, y: float, z: float) -> list[float]:
+    """Return where a line from left to right enters and leaves a part, in order."""
+    return material_along(part, (-100, y, z), (100, y, z))
+
+
 def stl_vertices(path: Path) -> list[Point]:
     """Return the corners of every triangle in a binary STL file."""
     return [
@@ -54,4 +70,12 @@ def stl_vertices(path: Path) -> list[Point]:
     ]
 
 
-__all__ = ["Point", "bounds", "material_along", "shape_of", "stl_vertices"]
+__all__ = [
+    "Point",
+    "bounds",
+    "check_solid",
+    "material_across",
+    "material_along",
+    "shape_of",
+    "stl_vertices",
+]

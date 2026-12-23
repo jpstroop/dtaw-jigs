@@ -1,27 +1,30 @@
 """Dovetail marking jig, one shape for any slope.
 
-    python dovetail_jig.py 8              # 1:8, writes dovetail_jig_1-8.step and .stl
-    python dovetail_jig.py 5 6 7 8
-    python dovetail_jig.py 8 --out DIR    # writes to DIR instead of the current folder
+    pdm run python src/dovetail_jig.py 8            # dovetail_jig_1-8.step and .stl
+    pdm run python src/dovetail_jig.py 5 6 7 8
+    pdm run python src/dovetail_jig.py 8 --out DIR  # writes to DIR, not the current folder
 
 Sizes in this file are in inches. Both output files are in millimeters.
 
 The files come out ready to print: upside down from how the jig is used, with the
 flat outer face of the base on the plate at Z = 0. They shouldn't need supports.
-
-Needs Python 3.11 to 3.14 and CadQuery: pip install -r requirements.txt
 """
 
-from argparse import ArgumentParser
 from math import isfinite
 from pathlib import Path
+from typing import Annotated
 
 from cadquery import Compound
 from cadquery import Plane
 from cadquery import Workplane
+from typer import Argument
+from typer import Typer
 
-from part_export import exit_on_os_error
-from part_export import export_part
+from part_command import CURRENT_FOLDER
+from part_command import OutFolder
+from part_command import one_line_errors
+from part_command import part_app
+from part_command import write_parts
 
 INCH: float = 25.4
 
@@ -34,7 +37,9 @@ LABEL_SIZE: float = 0.44
 LABEL_DEPTH: float = 1 / 16
 LABEL_CENTER_HEIGHT: float = 0.7
 LABEL_MARGIN: float = 1 / 32
-LABEL_FONT: Path = Path(__file__).parent / "font" / "LiberationSerif-Regular.ttf"
+LABEL_FONT: Path = Path(__file__).parents[1] / "font" / "LiberationSerif-Regular.ttf"
+
+app: Typer = part_app()
 
 
 def dovetail_jig(slope: float, label: bool = True) -> Workplane:
@@ -114,47 +119,35 @@ def _label(slope: float) -> Workplane:
     return Workplane(text)
 
 
-def export_jig(jig: Workplane, slope: float, out: Path) -> tuple[Path, Path]:
-    """Write a jig as a STEP file and an STL file named for its slope.
-
-    Args:
-        jig: The jig, from dovetail_jig.
-        slope: The slope the jig was built for; 8 means 1:8.
-        out: Existing folder to write to.
-
-    Returns:
-        The paths of the STEP file and the STL file.
-
-    Raises:
-        OSError: If either file can't be written.
-    """
-    return export_part(jig, f"dovetail_jig_1-{slope:g}", out)
-
-
-def main() -> None:
-    """Export a jig for each slope named on the command line.
+@app.command(context_settings={"ignore_unknown_options": True})
+def main(
+    slopes: Annotated[list[float], Argument(help="Slopes to make; 8 means 1:8.")],
+    out: OutFolder = CURRENT_FOLDER,
+) -> None:
+    """Export a dovetail marking jig for each slope.
 
     Every jig is built before any file is written, so one bad slope writes nothing.
     """
-    parser = ArgumentParser(description="Export dovetail marking jigs.")
-    parser.add_argument("slopes", nargs="+", type=float, help="8 means 1:8")
-    parser.add_argument("--out", type=Path, default=Path("."))
-    args = parser.parse_args()
-    slopes: list[float] = args.slopes
-    out: Path = args.out
-    try:
-        with exit_on_os_error(parser):
-            jigs = [(dovetail_jig(slope), slope) for slope in slopes]
-            out.mkdir(parents=True, exist_ok=True)
-            for jig, slope in jigs:
-                for path in export_jig(jig, slope, out):
-                    print(path)
-    except ValueError as error:
-        parser.error(str(error))
+    with one_line_errors():
+        write_parts([(f"dovetail_jig_1-{slope:g}", dovetail_jig(slope)) for slope in slopes], out)
 
 
-__all__ = ["dovetail_jig", "export_jig", "main"]
+__all__ = [
+    "BASE_LENGTH",
+    "HEIGHT",
+    "INCH",
+    "LABEL_CENTER_HEIGHT",
+    "LABEL_DEPTH",
+    "LABEL_FONT",
+    "LABEL_MARGIN",
+    "LABEL_SIZE",
+    "THICKNESS",
+    "WIDTH",
+    "app",
+    "dovetail_jig",
+    "main",
+]
 
 
-if __name__ == "__main__":  # pragma: no cover
-    main()
+if __name__ == "__main__":
+    app()
