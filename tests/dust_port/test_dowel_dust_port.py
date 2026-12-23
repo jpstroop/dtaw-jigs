@@ -1,6 +1,7 @@
 """Tests for the dowel maker dust port, with its sizes in millimeters."""
 
 from collections.abc import Callable
+from importlib.metadata import entry_points
 from pathlib import Path
 
 from cadquery import Face
@@ -14,16 +15,16 @@ from pytest import raises
 from typer import Typer
 from typer.testing import CliRunner
 
-from dowel_dust_port import _check_bolt_clearance
-from dowel_dust_port import app
-from dowel_dust_port import dust_port
-from hose_change import module_for_hose
-from part_measurement import Point
-from part_measurement import check_solid
-from part_measurement import material_across
-from part_measurement import material_along
-from part_measurement import shape_of
-from part_measurement import stl_vertices
+from dtaw_jigs.dust_port.dowel_dust_port import _check_bolt_clearance
+from dtaw_jigs.dust_port.dowel_dust_port import app
+from dtaw_jigs.dust_port.dowel_dust_port import dust_port
+from tests.dust_port.hose_change import module_for_hose
+from tests.part_measurement import Point
+from tests.part_measurement import check_solid
+from tests.part_measurement import material_across
+from tests.part_measurement import material_along
+from tests.part_measurement import shape_of
+from tests.part_measurement import stl_vertices
 
 PORT_LOW = (-59.9, -69.85, 0)
 PORT_HIGH = (59.9, 0, 110)
@@ -81,7 +82,7 @@ def test_flanges_and_slots_are_on_both_sides(port: Workplane) -> None:
 
 def test_port_follows_the_hose_size(monkeypatch: MonkeyPatch, tmp_path: Path) -> None:
     build: Callable[[], Workplane] = module_for_hose(
-        monkeypatch, tmp_path, 32, "dowel_dust_port"
+        monkeypatch, tmp_path, 32, "dtaw_jigs.dust_port.dowel_dust_port"
     ).dust_port
     bore = 34.4 - 3 * 3 / 38
     expected = [-19.6, -bore / 2, bore / 2, 19.6]
@@ -97,15 +98,22 @@ def test_widest_hose_that_clears_the_bolt_is_accepted(
     monkeypatch: MonkeyPatch, tmp_path: Path
 ) -> None:
     build: Callable[[], Workplane] = module_for_hose(
-        monkeypatch, tmp_path, 35.6, "dowel_dust_port"
+        monkeypatch, tmp_path, 35.6, "dtaw_jigs.dust_port.dowel_dust_port"
     ).dust_port
     assert shape_of(build()).isValid()
+
+
+def test_command_runs_the_app() -> None:
+    (command,) = entry_points(group="console_scripts", name="dust-port")
+    assert command.load() is app
 
 
 def test_main_writes_nothing_when_the_tube_would_hit_the_bolt(
     monkeypatch: MonkeyPatch, tmp_path: Path
 ) -> None:
-    edited: Typer = module_for_hose(monkeypatch, tmp_path, 35.7, "dowel_dust_port").app
+    edited: Typer = module_for_hose(
+        monkeypatch, tmp_path, 35.7, "dtaw_jigs.dust_port.dowel_dust_port"
+    ).app
     out = tmp_path / "out"
     result = CliRunner().invoke(edited, ["--out", str(out)])
     assert result.exit_code == 2

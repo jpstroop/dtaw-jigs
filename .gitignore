@@ -1,11 +1,13 @@
 __pycache__/
 *.py[cod]
+.pdm-build/
 .coverage
 .mypy_cache/
 .pdm-python
 .pytest_cache/
 .ruff_cache/
 .venv/
+dist/
 /dovetail_marker_*
 /dovetail_markers.*
 /dowel_dust_port*

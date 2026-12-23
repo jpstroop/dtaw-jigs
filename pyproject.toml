@@ -4,10 +4,21 @@ version = "0.1.0"
 description = "3D-printed jigs and fixtures for woodworking, with the scripts that make them"
 authors = [{ name = "Jon Stroop", email = "jsgh@jopast.io" }]
 readme = "README.md"
-license = "CC0-1.0"
-license-files = ["LICENSE"]
+license = "CC0-1.0 AND OFL-1.1"
+license-files = [
+    "LICENSE",
+    "src/dtaw_jigs/dovetail_markers/LiberationSerif-LICENSE.txt",
+]
 requires-python = "==3.14.*"
 dependencies = ["cadquery>=2.8.0", "typer>=0.29.5"]
+
+[project.scripts]
+dovetail-marker = "dtaw_jigs.dovetail_markers.dovetail_marker:app"
+dust-port = "dtaw_jigs.dust_port.dowel_dust_port:app"
+
+[build-system]
+requires = ["pdm-backend>=2.5.0"]
+build-backend = "pdm.backend"
 
 [dependency-groups]
 dev = [
@@ -20,9 +31,6 @@ dev = [
     "ruff>=0.17.8",
 ]
 
-[tool.pdm]
-distribution = false
-
 [tool.pdm.scripts]
 fmt = { composite = ["ruff format --check .", "mdformat --check README.md"] }
 lint = "ruff check ."
@@ -33,7 +41,7 @@ gates = { composite = ["fmt", "lint", "typecheck", "test"] }
 [tool.ruff]
 line-length = 100
 target-version = "py314"
-src = ["src", "tests"]
+src = ["src", "."]
 
 [tool.ruff.format]
 quote-style = "double"
@@ -55,7 +63,8 @@ convention = "google"
 [tool.mypy]
 strict = true
 python_version = "3.14"
-mypy_path = ["src", "tests"]
+mypy_path = ["src", "."]
+explicit_package_bases = true
 files = ["src", "tests"]
 disallow_any_explicit = true
 disallow_any_generics = true
@@ -68,7 +77,7 @@ extensions = ["gfm"]
 
 [tool.pytest]
 testpaths = ["tests"]
-pythonpath = ["src", "tests"]
+pythonpath = ["."]
 addopts = ["--strict-markers", "--cov", "--cov-report=term-missing"]
 
 [tool.coverage.run]
@@ -77,4 +86,3 @@ source = ["src"]
 
 [tool.coverage.report]
 fail_under = 100
-exclude_also = ["if __name__ == .__main__.:"]

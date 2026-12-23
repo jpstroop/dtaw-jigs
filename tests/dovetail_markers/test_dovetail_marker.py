@@ -1,5 +1,6 @@
 """Tests for the dovetail marker."""
 
+from importlib.metadata import entry_points
 from itertools import combinations
 from pathlib import Path
 
@@ -12,16 +13,16 @@ from pytest import mark
 from pytest import raises
 from typer.testing import CliRunner
 
-from dovetail_marker import HEIGHT
-from dovetail_marker import INCH
-from dovetail_marker import THICKNESS
-from dovetail_marker import WIDTH
-from dovetail_marker import app
-from dovetail_marker import dovetail_marker
-from dovetail_marker import dovetail_markers
-from part_measurement import bounds
-from part_measurement import shape_of
-from part_measurement import stl_vertices
+from dtaw_jigs.dovetail_markers.dovetail_marker import HEIGHT
+from dtaw_jigs.dovetail_markers.dovetail_marker import INCH
+from dtaw_jigs.dovetail_markers.dovetail_marker import THICKNESS
+from dtaw_jigs.dovetail_markers.dovetail_marker import WIDTH
+from dtaw_jigs.dovetail_markers.dovetail_marker import app
+from dtaw_jigs.dovetail_markers.dovetail_marker import dovetail_marker
+from dtaw_jigs.dovetail_markers.dovetail_marker import dovetail_markers
+from tests.part_measurement import bounds
+from tests.part_measurement import shape_of
+from tests.part_measurement import stl_vertices
 
 SIZE = (1.25 * INCH, 1.5 * INCH, 2 * INCH)
 SPACING = (SIZE[0] + 10.16, SIZE[1] + 10.16)
@@ -136,7 +137,9 @@ def test_too_steep_slope_is_rejected() -> None:
 
 
 def test_missing_font_is_reported(monkeypatch: MonkeyPatch, tmp_path: Path) -> None:
-    monkeypatch.setattr("dovetail_marker.LABEL_FONT", tmp_path / "missing.ttf")
+    monkeypatch.setattr(
+        "dtaw_jigs.dovetail_markers.dovetail_marker.LABEL_FONT", tmp_path / "missing.ttf"
+    )
     with raises(FileNotFoundError, match=r"put missing\.ttf in"):
         dovetail_marker(8)
 
@@ -159,6 +162,11 @@ def test_markers_together_fit_a_small_plate_with_gaps_for_brims() -> None:
 def test_markers_together_reject_a_bad_slope() -> None:
     with raises(ValueError, match="1:2 is too steep"):
         dovetail_markers([5, 6, 7, 2])
+
+
+def test_command_runs_the_app() -> None:
+    (command,) = entry_points(group="console_scripts", name="dovetail-marker")
+    assert command.load() is app
 
 
 def test_main_writes_every_slope(tmp_path: Path) -> None:
@@ -214,7 +222,9 @@ def test_main_reports_an_old_file_it_cannot_replace(tmp_path: Path) -> None:
 
 
 def test_main_reports_a_missing_font(monkeypatch: MonkeyPatch, tmp_path: Path) -> None:
-    monkeypatch.setattr("dovetail_marker.LABEL_FONT", tmp_path / "missing.ttf")
+    monkeypatch.setattr(
+        "dtaw_jigs.dovetail_markers.dovetail_marker.LABEL_FONT", tmp_path / "missing.ttf"
+    )
     result = CliRunner().invoke(app, ["8", "--out", str(tmp_path)])
     assert result.exit_code == 1
     assert result.output == f"Error: Label font not found: put missing.ttf in {tmp_path}\n"

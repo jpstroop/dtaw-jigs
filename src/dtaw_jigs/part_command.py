@@ -12,7 +12,7 @@ from typer import Option
 from typer import Typer
 from typer import echo
 
-from part_export import export_part
+from dtaw_jigs.part_export import export_part
 
 CURRENT_FOLDER: Path = Path()
 

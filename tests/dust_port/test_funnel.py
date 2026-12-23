@@ -5,12 +5,12 @@ from pytest import approx
 from pytest import fixture
 from pytest import mark
 
-from dust_port_funnel import funnel
-from dust_port_funnel import half_width
-from part_measurement import bounds
-from part_measurement import material_across
-from part_measurement import material_along
-from part_measurement import shape_of
+from dtaw_jigs.dust_port.funnel import funnel
+from dtaw_jigs.dust_port.funnel import half_width
+from tests.part_measurement import bounds
+from tests.part_measurement import material_across
+from tests.part_measurement import material_along
+from tests.part_measurement import shape_of
 
 
 @fixture(scope="module")

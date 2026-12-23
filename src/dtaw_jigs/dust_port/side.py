@@ -9,15 +9,15 @@ from cadquery import Vector
 from cadquery import Wire
 from cadquery import Workplane
 
-from dust_port_funnel import FLARE_START
-from dust_port_funnel import FLARE_UP
-from dust_port_funnel import FUNNEL_AXIS
-from dust_port_funnel import HEIGHT
-from dust_port_funnel import MOUTH_WIDTH
-from dust_port_funnel import half_width
-from dust_port_socket import SOCKET_DEPTH
-from dust_port_socket import TUBE_AXIS
-from dust_port_socket import TUBE_RADIUS
+from dtaw_jigs.dust_port.funnel import FLARE_START
+from dtaw_jigs.dust_port.funnel import FLARE_UP
+from dtaw_jigs.dust_port.funnel import FUNNEL_AXIS
+from dtaw_jigs.dust_port.funnel import HEIGHT
+from dtaw_jigs.dust_port.funnel import MOUTH_WIDTH
+from dtaw_jigs.dust_port.funnel import half_width
+from dtaw_jigs.dust_port.hose_socket import SOCKET_DEPTH
+from dtaw_jigs.dust_port.hose_socket import TUBE_AXIS
+from dtaw_jigs.dust_port.hose_socket import TUBE_RADIUS
 
 WEB: float = 4.0
 """Thickness of the side walls."""

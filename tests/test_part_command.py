@@ -8,8 +8,8 @@ from pytest import mark
 from pytest import raises
 from typer import Exit
 
-from part_command import one_line_errors
-from part_command import write_parts
+from dtaw_jigs.part_command import one_line_errors
+from dtaw_jigs.part_command import write_parts
 
 BLOCK = Workplane("XY").box(10, 20, 30)
 

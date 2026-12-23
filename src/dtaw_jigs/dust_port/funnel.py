@@ -18,11 +18,11 @@ from cadquery import Workplane
 from cadquery.func import loft
 from cadquery.func import solid
 
-from dust_port_socket import HOOD_TOP
-from dust_port_socket import SOCKET_DEPTH
-from dust_port_socket import TUBE_AXIS
-from dust_port_socket import TUBE_RADIUS
-from dust_port_socket import WALL
+from dtaw_jigs.dust_port.hose_socket import HOOD_TOP
+from dtaw_jigs.dust_port.hose_socket import SOCKET_DEPTH
+from dtaw_jigs.dust_port.hose_socket import TUBE_AXIS
+from dtaw_jigs.dust_port.hose_socket import TUBE_RADIUS
+from dtaw_jigs.dust_port.hose_socket import WALL
 
 MOUTH_WIDTH: float = 115.0
 """Inside; the blade holders span about 108."""

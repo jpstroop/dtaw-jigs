@@ -5,11 +5,11 @@ from pytest import approx
 from pytest import fixture
 from pytest import mark
 
-from dust_port_side import side
-from part_measurement import Point
-from part_measurement import check_solid
-from part_measurement import material_across
-from part_measurement import material_along
+from dtaw_jigs.dust_port.side import side
+from tests.part_measurement import Point
+from tests.part_measurement import check_solid
+from tests.part_measurement import material_across
+from tests.part_measurement import material_along
 
 
 @fixture(scope="module")

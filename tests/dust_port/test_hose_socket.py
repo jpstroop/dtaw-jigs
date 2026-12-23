@@ -8,12 +8,12 @@ from pytest import MonkeyPatch
 from pytest import approx
 from pytest import fixture
 
-from dust_port_socket import hollow_socket
-from dust_port_socket import socket_test_piece
-from dust_port_socket import tube
-from hose_change import module_for_hose
-from part_measurement import check_solid
-from part_measurement import material_across
+from dtaw_jigs.dust_port.hose_socket import hollow_socket
+from dtaw_jigs.dust_port.hose_socket import socket_test_piece
+from dtaw_jigs.dust_port.hose_socket import tube
+from tests.dust_port.hose_change import module_for_hose
+from tests.part_measurement import check_solid
+from tests.part_measurement import material_across
 
 TUBE_AXIS = -39.15
 
@@ -65,7 +65,7 @@ def test_socket_leaves_the_body_above_it_solid() -> None:
 
 
 def test_socket_follows_the_hose_size(monkeypatch: MonkeyPatch, tmp_path: Path) -> None:
-    module = module_for_hose(monkeypatch, tmp_path, 32, "dust_port_socket")
+    module = module_for_hose(monkeypatch, tmp_path, 32, "dtaw_jigs.dust_port.hose_socket")
     build: Callable[[], Workplane] = module.socket_test_piece
     part = build()
     for z, bore in ((3, 34.4 - 3 * 3 / 38), (37, 34.4 - 3 * 37 / 38), (39, 29.4)):
