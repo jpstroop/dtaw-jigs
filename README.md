@@ -1,11 +1,11 @@
 # Woodworking Jigs
 
-3D-printed jigs and fixtures for woodworking, with the scripts that make them:
+3D-printed jigs and fixtures for woodworking, with their FreeCAD drawings:
 
 - [Dovetail markers](#dovetail-markers)
 - [Dust port for the Veritas dowel maker](#dust-port-for-the-veritas-dowel-maker)
 
-The files to print are in [`jigs/`](jigs/), each as an STL and a STEP file.
+The files are in [`jigs/`](jigs/), with a folder for each project. Each part is an STL and a STEP file, and the set of four dovetail markers is a 3MF file. The drawings are there too.
 
 ## Dovetail markers
 
@@ -15,13 +15,17 @@ Each marker is a flat base that sits on the end of the board, with a tapered pla
 
 This is a common kind of marker, and I take no credit for the design. I only drew these to accurate slopes.
 
-To print the whole set at once, use [`dovetail_markers.stl`](jigs/dovetail_markers.stl). It has the four markers, separate from each other, in two rows of two, and takes about 3″ × 3 1⁄2″ (74 × 87 mm) of the plate. Each marker also has its own file, named for the slope: `dovetail_marker_1-8.stl` is the 1:8 marker.
+To print the whole set at once, use [`dovetail_markers.3mf`](jigs/dovetail_markers/dovetail_markers.3mf). It has the four markers, separate from each other, in two rows of two, and takes about 3″ × 3 1⁄2″ (74 × 86 mm) of the plate. It is an OrcaSlicer project with settings for PLA on a Flashforge Creator Pro with a 0.4 mm nozzle, so choose your own printer and settings.
+
+Each marker also has its own files in [`jigs/dovetail_markers/`](jigs/dovetail_markers/), named for the slope: `dovetail_marker_1-8.stl` is the 1:8 marker.
 
 The markers load upside down from how you use them, with their tops on the plate.
 
 ### Other slopes
 
-[`dovetail-marker`](#scripts) makes a marker for any whole or half slope from 1:3 to 1:20, such as 1:9 or 1:5.5. Other slopes work only if the label fits the plate: 1:7.2 does, but 1:7.25 doesn't.
+These markers come from a FreeCAD drawing, [`dovetail_marker.fcstd`](jigs/dovetail_markers/dovetail_marker.fcstd). To make another whole slope, such as 1:9, change `slope` in the drawing's `VarSet`, which sets both the taper and the label. The label font is Roboto Medium. If you don't have it, choose another font file in the `ShapeString`'s `Font File` property, or the label will still say 1:7.
+
+For half slopes, use the [`dovetail-marker`](#scripts) script, because the drawing's label is too wide for them. The script makes the same shape, with a smaller label in a serif font. It works for any whole or half slope from 1:3 to 1:20, such as 1:9 or 1:5.5. Other slopes work only if the label fits the plate: 1:7.2 does, but 1:7.25 doesn't.
 
 ## Dust port for the Veritas dowel maker
 
@@ -31,7 +35,7 @@ This connects a vacuum hose to the Veritas dowel maker. It bolts to the board th
 - **Mounting:** two flanges, each with a slot for a 5⁄16″ bolt. The slots are about 2 3⁄4″ (70 mm) apart, center to center, and run front to back.
 - **Overall size:** about 4 3⁄4″ (119.8 mm) wide, 2 3⁄4″ (69.85 mm) high and about 4 5⁄16″ (110 mm) front to back.
 
-Print `dowel_dust_port_test_socket.stl` first and try it on your hose. It is only the hose socket on a small foot. The whole port is `dowel_dust_port.stl`. Both load standing on the hose end, and the port's mouth is up.
+The files are in [`jigs/dowel_dust_port/`](jigs/dowel_dust_port/), with FreeCAD drawings of the port and the test socket. Print `dowel_dust_port_test_socket.stl` first and try it on your hose. It is only the hose socket on a small foot. The whole port is `dowel_dust_port.stl`. Both load standing on the hose end, and the port's mouth is up.
 
 ### Other hoses
 
@@ -69,4 +73,4 @@ Each command writes its STEP and STL files to the current folder, or to another 
 
 ## License
 
-The scripts and the jig files are [CC0 1.0](LICENSE). The dovetail markers' label font, Liberation Serif, is under the [SIL Open Font License 1.1](src/dtaw_jigs/dovetail_markers/LiberationSerif-LICENSE.txt).
+The scripts and the files in `jigs/` are [CC0 1.0](LICENSE). Liberation Serif, the label font `dovetail-marker` uses, is under the [SIL Open Font License 1.1](src/dtaw_jigs/dovetail_markers/LiberationSerif-LICENSE.txt).
