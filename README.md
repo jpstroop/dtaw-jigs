@@ -21,9 +21,9 @@ The markers load upside down from how you use them, with their tops on the plate
 
 ### Other slopes
 
-The marker files in `jigs/` are exports from a FreeCAD drawing, [`dovetail_marker.fcstd`](jigs/dovetail_marker.fcstd). To make another slope, change `slope` in the drawing's `VarSet`, which sets both the taper and the label. The label font is Roboto Medium. If you don't have it, choose another font file in the `ShapeString`'s `Font File` property, or the label will still say 1:7.
+The marker files in `jigs/` are exports from a FreeCAD drawing, [`dovetail_marker.fcstd`](jigs/dovetail_marker.fcstd). To make another whole slope, such as 1:9, change `slope` in the drawing's `VarSet`, which sets both the taper and the label. The label font is Roboto Medium. If you don't have it, choose another font file in the `ShapeString`'s `Font File` property, or the label will still say 1:7.
 
-The [`dovetail-marker`](#scripts) script makes the same shape, with a smaller label in a serif font. It works for any whole or half slope from 1:3 to 1:20, such as 1:9 or 1:5.5. Other slopes work only if the label fits the plate: 1:7.2 does, but 1:7.25 doesn't.
+For half slopes, use the [`dovetail-marker`](#scripts) script, because the drawing's label is too wide for them. The script makes the same shape, with a smaller label in a serif font. It works for any whole or half slope from 1:3 to 1:20, such as 1:9 or 1:5.5. Other slopes work only if the label fits the plate: 1:7.2 does, but 1:7.25 doesn't.
 
 ## Dust port for the Veritas dowel maker
 
