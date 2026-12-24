@@ -5,7 +5,7 @@
 - [Dovetail markers](#dovetail-markers)
 - [Dust port for the Veritas dowel maker](#dust-port-for-the-veritas-dowel-maker)
 
-The files to print are in [`jigs/`](jigs/), each as an STL and a STEP file.
+The files to print are in [`jigs/`](jigs/). Each part is an STL and a STEP file, and the set of four dovetail markers is a 3MF file.
 
 ## Dovetail markers
 
@@ -15,13 +15,15 @@ Each marker is a flat base that sits on the end of the board, with a tapered pla
 
 This is a common kind of marker, and I take no credit for the design. I only drew these to accurate slopes.
 
-To print the whole set at once, use [`dovetail_markers.stl`](jigs/dovetail_markers.stl). It has the four markers, separate from each other, in two rows of two, and takes about 3″ × 3 1⁄2″ (74 × 87 mm) of the plate. Each marker also has its own file, named for the slope: `dovetail_marker_1-8.stl` is the 1:8 marker.
+To print the whole set at once, use [`dovetail_markers.3mf`](jigs/dovetail_markers.3mf). It has the four markers, separate from each other, in two rows of two, and takes about 3″ × 3 1⁄2″ (74 × 86 mm) of the plate. It is an OrcaSlicer project with settings for PLA on a Flashforge Creator Pro with a 0.4 mm nozzle, so choose your own printer and settings.
+
+Each marker also has its own files, named for the slope: `dovetail_marker_1-8.stl` is the 1:8 marker.
 
 The markers load upside down from how you use them, with their tops on the plate.
 
 ### Other slopes
 
-The marker files in `jigs/` are exports from a FreeCAD drawing, [`dovetail_marker.fcstd`](jigs/dovetail_marker.fcstd). To make another whole slope, such as 1:9, change `slope` in the drawing's `VarSet`, which sets both the taper and the label. The label font is Roboto Medium. If you don't have it, choose another font file in the `ShapeString`'s `Font File` property, or the label will still say 1:7.
+The markers in `jigs/` come from a FreeCAD drawing, [`dovetail_marker.fcstd`](jigs/dovetail_marker.fcstd). To make another whole slope, such as 1:9, change `slope` in the drawing's `VarSet`, which sets both the taper and the label. The label font is Roboto Medium. If you don't have it, choose another font file in the `ShapeString`'s `Font File` property, or the label will still say 1:7.
 
 For half slopes, use the [`dovetail-marker`](#scripts) script, because the drawing's label is too wide for them. The script makes the same shape, with a smaller label in a serif font. It works for any whole or half slope from 1:3 to 1:20, such as 1:9 or 1:5.5. Other slopes work only if the label fits the plate: 1:7.2 does, but 1:7.25 doesn't.
 
