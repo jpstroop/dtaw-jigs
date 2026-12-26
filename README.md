@@ -35,11 +35,13 @@ This connects a vacuum hose to the Veritas dowel maker. It bolts to the board th
 - **Mounting:** two flanges, each with a slot for a 5⁄16″ bolt. The slots are about 2 3⁄4″ (70 mm) apart, center to center, and run front to back.
 - **Overall size:** about 4 3⁄4″ (119.8 mm) wide, 2 3⁄4″ (69.85 mm) high and about 4 5⁄16″ (110 mm) front to back.
 
-The files are in [`jigs/dowel_dust_port/`](jigs/dowel_dust_port/), with FreeCAD drawings of the port and the test socket. Print `dowel_dust_port_test_socket.stl` first and try it on your hose. It is only the hose socket on a small foot. The whole port is `dowel_dust_port.stl`. Both load standing on the hose end, and the port's mouth is up.
+The files are in [`jigs/dowel_dust_port/`](jigs/dowel_dust_port/). They come from a FreeCAD drawing, [`dowel_dust_port.fcstd`](jigs/dowel_dust_port/dowel_dust_port.fcstd). The port loads standing on the hose end, with its mouth up.
+
+To try the fit on your hose first, make a test socket with [`dust-port --test-socket`](#scripts). It is only the hose socket on a small foot.
 
 ### Other hoses
 
-For a different cuff, measure across the outside in millimeters, change `HOSE_OD` in `src/dtaw_jigs/dust_port/hose_socket.py` to that size, and run [`dust-port`](#scripts). This also moves the slots: they end up farther apart for a bigger cuff and closer together for a smaller one. The largest cuff that works is about 1 3⁄8″ (35 mm), because a bigger tube would hit the dowel maker's mounting bolt.
+For a different cuff, measure across the outside in millimeters, change `HOSE_OD` in `src/dtaw_jigs/dust_port/hose_socket.py` to that size, and run [`dust-port`](#scripts). The script's port is slightly different inside from the drawing's. A new size also moves the slots: they end up farther apart for a bigger cuff and closer together for a smaller one. The largest cuff that works is about 1 3⁄8″ (35 mm), because a bigger tube would hit the dowel maker's mounting bolt.
 
 ## Printing
 
