@@ -41,7 +41,7 @@ To try the fit on your hose first, make a test socket with [`dust-port --test-so
 
 ### Other hoses
 
-For a different cuff, measure across the outside in millimeters, change `HOSE_OD` in `src/dtaw_jigs/dust_port/hose_socket.py` to that size, and run [`dust-port`](#scripts). The script's port is slightly different inside from the drawing's. A new size also moves the slots: they end up farther apart for a bigger cuff and closer together for a smaller one. The largest cuff that works is about 1 3⁄8″ (35 mm), because a bigger tube would hit the dowel maker's mounting bolt.
+For a different cuff, measure across the outside in millimeters, change `HOSE_OD` in `src/dtaw_jigs/dust_port/hose_socket.py` to that size, and run [`dust-port`](#scripts). The script's port has a curved flare and side walls that spread apart toward the mouth. In the drawing, both are straight. A new size also moves the slots: they end up farther apart for a bigger cuff and closer together for a smaller one. The largest cuff that works is about 1 3⁄8″ (35 mm), because a bigger tube would hit the dowel maker's mounting bolt.
 
 ## Printing
 
